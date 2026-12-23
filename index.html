@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Apex Detail — Онлайн-запись</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="brand">
+    <div class="brand-mark">APEX<span>DETAIL</span></div>
+    <div class="brand-sub">Премиальный детейлинг-центр</div>
+  </header>
+
+  <div class="progress">
+    <div class="progress-step active" data-step="1"><span>1</span>Услуга</div>
+    <div class="progress-line"></div>
+    <div class="progress-step" data-step="2"><span>2</span>Дата и время</div>
+    <div class="progress-line"></div>
+    <div class="progress-step" data-step="3"><span>3</span>Контакты</div>
+  </div>
+
+  <!-- STEP 1: SERVICE -->
+  <section class="screen active" id="screen-1">
+    <h1 class="screen-title">Выберите услугу</h1>
+    <div class="services" id="service-list"></div>
+  </section>
+
+  <!-- STEP 2: DATE & TIME -->
+  <section class="screen" id="screen-2">
+    <h1 class="screen-title">Дата и время</h1>
+    <div class="dates" id="date-list"></div>
+    <div class="slots" id="slot-list"></div>
+  </section>
+
+  <!-- STEP 3: CONTACTS -->
+  <section class="screen" id="screen-3">
+    <h1 class="screen-title">Ваши данные</h1>
+
+    <div class="summary-card" id="summary-card"></div>
+
+    <div class="field">
+      <label>Имя</label>
+      <input type="text" id="input-name" placeholder="Как к вам обращаться" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Телефон</label>
+      <input type="tel" id="input-phone" placeholder="+7 (___) ___-__-__" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Модель автомобиля</label>
+      <input type="text" id="input-car" placeholder="Например, BMW X5" autocomplete="off">
+    </div>
+
+    <label class="consent">
+      <input type="checkbox" id="input-consent">
+      <span class="consent-box"></span>
+      <span class="consent-text">
+        Согласен на обработку персональных данных в соответствии с
+        <a href="#" id="link-policy">Политикой конфиденциальности</a>
+      </span>
+    </label>
+
+    <button class="btn-confirm" id="btn-confirm">Подтвердить запись</button>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="policy-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Политика конфиденциальности</h2>
+        <button class="modal-close" id="policy-close" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Настоящая Политика определяет порядок обработки персональных данных пользователей сервиса онлайн-записи Apex Detail (далее — «Сервис»).</p>
+        <p><b>1. Какие данные собираются.</b> Имя, номер телефона, модель автомобиля, а также идентификатор и имя пользователя Telegram, передаваемые при оформлении записи через Mini App.</p>
+        <p><b>2. Цель обработки.</b> Данные используются исключительно для оформления записи на услугу, связи с клиентом для подтверждения визита и организации оказания услуг детейлинг-центра.</p>
+        <p><b>3. Хранение.</b> Данные хранятся в системе учёта записей Сервиса и не передаются третьим лицам, за исключением случаев, предусмотренных законодательством.</p>
+        <p><b>4. Срок хранения.</b> Данные хранятся в течение времени, необходимого для оказания услуги и последующего гарантийного обслуживания, либо до отзыва согласия пользователем.</p>
+        <p><b>5. Права пользователя.</b> Пользователь вправе в любой момент отозвать согласие на обработку персональных данных, обратившись к администратору Сервиса через Telegram.</p>
+        <p><b>6. Cookie и трекеры.</b> Сервис не использует рекламные cookie и сторонние системы аналитики или отслеживания.</p>
+        <p class="modal-note">Это демонстрационный шаблон документа и не является юридической консультацией.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
