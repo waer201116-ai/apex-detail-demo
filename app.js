@@ -221,8 +221,15 @@
     return true;
   }
 
+  var SUBMIT_COOLDOWN_MS = 5000;
+  var lastSubmitAt = 0;
+
   function submitBooking() {
+    var now = Date.now();
+    if (now - lastSubmitAt < SUBMIT_COOLDOWN_MS) return;
+
     if (!validate()) return;
+    lastSubmitAt = now;
 
     var payload = {
       service: state.service.name,
