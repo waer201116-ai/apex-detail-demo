@@ -71,6 +71,7 @@
     });
 
     updateMainButton(n);
+    updateBackButton(n);
   }
 
   var mainButtonHandler = null;
@@ -98,12 +99,37 @@
     }
   }
 
-  // Inside Telegram the native blue MainButton handles confirmation;
-  // the in-page gold buttons are only for the standalone (outside-Telegram) demo view.
+  var backButtonHandler = null;
+  function setBackButtonAction(handler) {
+    if (!tg || !tg.BackButton) return;
+    if (backButtonHandler) tg.BackButton.offClick(backButtonHandler);
+    backButtonHandler = handler;
+    tg.BackButton.onClick(backButtonHandler);
+    tg.BackButton.show();
+  }
+
+  function updateBackButton(n) {
+    if (!tg || !tg.BackButton) return;
+    if (n === 2) {
+      setBackButtonAction(function () { goToStep(1); });
+    } else if (n === 3) {
+      setBackButtonAction(function () { goToStep(2); });
+    } else {
+      tg.BackButton.hide();
+    }
+  }
+
+  // Inside Telegram the native blue MainButton handles the main action, so the
+  // in-page gold button is only for the standalone (outside-Telegram) demo view.
+  // The in-page "← Назад" link stays visible everywhere, including in Telegram:
+  // native BackButton support depends on the client's Bot API version, so this
+  // is the one way back that always works.
   if (inTelegram) {
     document.getElementById("btn-confirm").style.display = "none";
     document.getElementById("btn-next-step1").style.display = "none";
   }
+  document.getElementById("btn-back-2").addEventListener("click", function () { goToStep(1); });
+  document.getElementById("btn-back-3").addEventListener("click", function () { goToStep(2); });
 
   // ---------- STEP 1: SERVICES (multi-select) ----------
   function renderServices() {
@@ -388,7 +414,10 @@
     document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
     document.getElementById("screen-booked").classList.add("active");
     renderBookedSummary(rec);
-    if (tg) tg.MainButton.hide();
+    if (tg) {
+      tg.MainButton.hide();
+      if (tg.BackButton) tg.BackButton.hide();
+    }
   }
 
   function startNewBooking() {
