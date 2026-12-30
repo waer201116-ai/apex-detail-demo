@@ -24,10 +24,30 @@
     <div class="progress-step" data-step="3"><span>3</span>Контакты</div>
   </div>
 
-  <!-- STEP 1: SERVICE -->
+  <!-- STEP 1: SERVICES (multi-select) -->
   <section class="screen active" id="screen-1">
-    <h1 class="screen-title">Выберите услугу</h1>
+    <h1 class="screen-title">Выберите услуги</h1>
     <div class="services" id="service-list"></div>
+
+    <div class="services-summary" id="services-summary">
+      <div class="services-summary-info">
+        <span id="services-summary-count">Услуги не выбраны</span>
+        <b id="services-summary-total">0 ₽</b>
+      </div>
+      <div class="services-summary-info">
+        <span>Суммарная длительность</span>
+        <b id="services-summary-duration">0 мин</b>
+      </div>
+      <button class="btn-confirm" id="btn-next-step1" disabled>Далее к выбору даты</button>
+    </div>
+  </section>
+
+  <!-- ACTIVE BOOKING SCREEN -->
+  <section class="screen" id="screen-booked">
+    <h1 class="screen-title">Вы уже записаны</h1>
+    <p class="booked-note">У вас уже есть активная запись. Мы свяжемся с вами для подтверждения визита.</p>
+    <div class="summary-card" id="booked-summary"></div>
+    <button class="btn-confirm" id="btn-new-booking">Оформить новую запись</button>
   </section>
 
   <!-- STEP 2: DATE & TIME -->

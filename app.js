@@ -31,9 +31,10 @@
 
   var SLOT_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
   var WEEKDAYS = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
+  var STORAGE_KEY = "apexDetailActiveBooking";
 
   var state = {
-    service: null,
+    services: [],
     dateIndex: null,
     dateObj: null,
     time: null,
@@ -41,6 +42,21 @@
     phone: "",
     car: ""
   };
+
+  function totalPrice() {
+    return state.services.reduce(function (sum, s) { return sum + s.price; }, 0);
+  }
+  function totalDuration() {
+    return state.services.reduce(function (sum, s) { return sum + s.duration; }, 0);
+  }
+
+  function pluralRu(n, one, few, many) {
+    var mod10 = n % 10, mod100 = n % 100;
+    if (mod100 > 10 && mod100 < 20) return many;
+    if (mod10 === 1) return one;
+    if (mod10 > 1 && mod10 < 5) return few;
+    return many;
+  }
 
   // ---------- STEP NAVIGATION ----------
   function goToStep(n) {
@@ -57,24 +73,39 @@
     updateMainButton(n);
   }
 
+  var mainButtonHandler = null;
+  function setMainButtonAction(text, handler) {
+    if (!tg) return;
+    if (mainButtonHandler) tg.MainButton.offClick(mainButtonHandler);
+    mainButtonHandler = handler;
+    tg.MainButton.setText(text);
+    tg.MainButton.onClick(mainButtonHandler);
+    tg.MainButton.show();
+  }
+
   function updateMainButton(n) {
     if (!tg) return;
-    if (n === 3) {
-      tg.MainButton.setText("ПОДТВЕРДИТЬ ЗАПИСЬ");
-      tg.MainButton.show();
-      tg.MainButton.onClick(submitBooking);
+    if (n === 1) {
+      if (state.services.length > 0) {
+        setMainButtonAction("ДАЛЕЕ К ВЫБОРУ ДАТЫ", goToStep2FromServices);
+      } else {
+        tg.MainButton.hide();
+      }
+    } else if (n === 3) {
+      setMainButtonAction("ПОДТВЕРДИТЬ ЗАПИСЬ", submitBooking);
     } else {
       tg.MainButton.hide();
     }
   }
 
   // Inside Telegram the native blue MainButton handles confirmation;
-  // the in-page gold button is only for the standalone (outside-Telegram) demo view.
+  // the in-page gold buttons are only for the standalone (outside-Telegram) demo view.
   if (inTelegram) {
     document.getElementById("btn-confirm").style.display = "none";
+    document.getElementById("btn-next-step1").style.display = "none";
   }
 
-  // ---------- STEP 1: SERVICES ----------
+  // ---------- STEP 1: SERVICES (multi-select) ----------
   function renderServices() {
     var list = document.getElementById("service-list");
     list.innerHTML = "";
@@ -83,6 +114,7 @@
       card.className = "service-card";
       card.dataset.id = svc.id;
       card.innerHTML =
+        '<div class="service-check"></div>' +
         '<div class="service-info">' +
           "<h3>" + svc.name + "</h3>" +
           "<p>" + svc.desc + "</p>" +
@@ -92,15 +124,46 @@
           '<div class="service-duration">' + formatDuration(svc.duration) + "</div>" +
         "</div>";
       card.addEventListener("click", function () {
-        state.service = svc;
-        document.querySelectorAll(".service-card").forEach(function (c) { c.classList.remove("selected"); });
-        card.classList.add("selected");
+        var idx = state.services.findIndex(function (s) { return s.id === svc.id; });
+        if (idx === -1) {
+          state.services.push(svc);
+          card.classList.add("selected");
+        } else {
+          state.services.splice(idx, 1);
+          card.classList.remove("selected");
+        }
         if (tg) tg.HapticFeedback.impactOccurred("light");
-        setTimeout(function () { goToStep(2); renderDates(); }, 150);
+        updateServicesSummary();
+        updateMainButton(1);
       });
       list.appendChild(card);
     });
+    updateServicesSummary();
   }
+
+  function updateServicesSummary() {
+    var count = state.services.length;
+    var countEl = document.getElementById("services-summary-count");
+    var totalEl = document.getElementById("services-summary-total");
+    var durationEl = document.getElementById("services-summary-duration");
+    var nextBtn = document.getElementById("btn-next-step1");
+
+    countEl.textContent = count
+      ? count + " " + pluralRu(count, "услуга", "услуги", "услуг") + " выбрано"
+      : "Услуги не выбраны";
+    totalEl.textContent = formatPrice(totalPrice());
+    durationEl.textContent = formatDuration(totalDuration());
+    nextBtn.disabled = count === 0;
+  }
+
+  function goToStep2FromServices() {
+    if (!state.services.length) return;
+    if (tg) tg.HapticFeedback.impactOccurred("light");
+    goToStep(2);
+    renderDates();
+  }
+
+  document.getElementById("btn-next-step1").addEventListener("click", goToStep2FromServices);
 
   // ---------- STEP 2: DATE & SLOTS ----------
   function renderDates() {
@@ -178,10 +241,12 @@
     var card = document.getElementById("summary-card");
     var dateStr = formatDate(state.dateObj);
     card.innerHTML =
-      '<div class="summary-row"><span>Услуга</span><b>' + state.service.name + "</b></div>" +
+      state.services.map(function (s) {
+        return '<div class="summary-row"><span>' + s.name + "</span><b>" + formatPrice(s.price) + "</b></div>";
+      }).join("") +
       '<div class="summary-row"><span>Дата</span><b>' + dateStr + "</b></div>" +
       '<div class="summary-row"><span>Время</span><b>' + state.time + "</b></div>" +
-      '<div class="summary-row"><span>Стоимость</span><b>' + formatPrice(state.service.price) + "</b></div>";
+      '<div class="summary-row"><span>Итого</span><b>' + formatPrice(totalPrice()) + "</b></div>";
   }
 
   function formatPrice(p) { return p.toLocaleString("ru-RU") + " ₽"; }
@@ -209,6 +274,7 @@
     var consentInput = document.getElementById("input-consent");
     var consentLabel = consentInput.closest(".consent");
 
+    if (!state.services.length) { showToast("Выберите хотя бы одну услугу"); return false; }
     if (!state.name) { showToast("Укажите имя"); return false; }
     if (!state.phone) { showToast("Укажите телефон"); return false; }
     if (!state.car) { showToast("Укажите модель автомобиля"); return false; }
@@ -232,9 +298,9 @@
     lastSubmitAt = now;
 
     var payload = {
-      service: state.service.name,
-      price: state.service.price,
-      duration: state.service.duration,
+      services: state.services.map(function (s) { return { name: s.name, price: s.price, duration: s.duration }; }),
+      price: totalPrice(),
+      duration: totalDuration(),
       date: formatDate(state.dateObj),
       time: state.time,
       name: state.name,
@@ -243,6 +309,8 @@
       user_id: tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null,
       username: tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.username : null
     };
+
+    saveActiveBooking(payload);
 
     if (tg) {
       tg.MainButton.showProgress(false);
@@ -257,6 +325,87 @@
       console.log("Booking payload:", payload);
     }
   }
+
+  // ---------- ACTIVE BOOKING PERSISTENCE ----------
+  function saveActiveBooking(payload) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        services: payload.services.map(function (s) { return s.name; }),
+        totalPrice: payload.price,
+        totalDuration: payload.duration,
+        dateISO: state.dateObj.toISOString(),
+        dateDisplay: payload.date,
+        time: payload.time,
+        car: payload.car
+      }));
+    } catch (e) {
+      console.warn("Не удалось сохранить активную запись:", e.message);
+    }
+  }
+
+  function getActiveBooking() {
+    var raw;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      return null;
+    }
+    if (!raw) return null;
+
+    var rec;
+    try {
+      rec = JSON.parse(raw);
+    } catch (e) {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    if (!rec || !rec.dateISO) return null;
+
+    var bookingDate = new Date(rec.dateISO);
+    bookingDate.setHours(0, 0, 0, 0);
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (bookingDate < today) {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return rec;
+  }
+
+  function renderBookedSummary(rec) {
+    var card = document.getElementById("booked-summary");
+    card.innerHTML =
+      '<div class="summary-row"><span>Услуги</span><b>' + rec.services.join(", ") + "</b></div>" +
+      '<div class="summary-row"><span>Дата</span><b>' + rec.dateDisplay + "</b></div>" +
+      '<div class="summary-row"><span>Время</span><b>' + rec.time + "</b></div>" +
+      '<div class="summary-row"><span>Авто</span><b>' + rec.car + "</b></div>" +
+      '<div class="summary-row"><span>Итого</span><b>' + formatPrice(rec.totalPrice) + "</b></div>";
+  }
+
+  function showBookedScreen(rec) {
+    document.querySelector(".progress").style.display = "none";
+    document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+    document.getElementById("screen-booked").classList.add("active");
+    renderBookedSummary(rec);
+    if (tg) tg.MainButton.hide();
+  }
+
+  function startNewBooking() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state.services = [];
+    state.dateIndex = null;
+    state.dateObj = null;
+    state.time = null;
+    state.name = "";
+    state.phone = "";
+    state.car = "";
+    document.querySelector(".progress").style.display = "";
+    renderServices();
+    goToStep(1);
+  }
+
+  document.getElementById("btn-new-booking").addEventListener("click", startNewBooking);
 
   document.getElementById("btn-confirm").addEventListener("click", submitBooking);
 
@@ -284,6 +433,11 @@
   });
 
   // ---------- INIT ----------
-  renderServices();
-  goToStep(1);
+  var activeBooking = getActiveBooking();
+  if (activeBooking) {
+    showBookedScreen(activeBooking);
+  } else {
+    renderServices();
+    goToStep(1);
+  }
 })();

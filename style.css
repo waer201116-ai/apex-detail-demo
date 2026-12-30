@@ -114,6 +114,29 @@ html,body{
   border-color: var(--gold);
   background: var(--gold-soft);
 }
+.service-check{
+  flex: 0 0 auto;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  position: relative;
+}
+.service-check::after{
+  content: "";
+  position: absolute;
+  left: 7px; top: 3px;
+  width: 5px; height: 10px;
+  border: solid #1a1407;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.service-card.selected .service-check{
+  border-color: var(--gold);
+  background: var(--gold);
+}
+.service-card.selected .service-check::after{ opacity: 1; }
 .service-info h3{
   font-size: 15px;
   font-weight: 600;
@@ -138,6 +161,31 @@ html,body{
   font-size: 11px;
   color: var(--text-dim);
   margin-top: 2px;
+}
+
+.services-summary{
+  margin-top: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.services-summary-info{
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.services-summary-info b{ color: var(--gold); font-weight: 700; }
+
+.booked-note{
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-bottom: 16px;
 }
 
 /* --- Dates --- */
