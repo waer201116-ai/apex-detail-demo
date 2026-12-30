@@ -89,19 +89,6 @@ html,body{
 .screen.active{ display:block; }
 @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
 
-.btn-back{
-  display: inline-flex;
-  align-items: center;
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-size: 13px;
-  padding: 0;
-  margin-bottom: 14px;
-  cursor: pointer;
-}
-.btn-back:active{ color: var(--gold); }
-
 .screen-title{
   font-size: 19px;
   font-weight: 600;

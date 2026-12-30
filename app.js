@@ -121,15 +121,10 @@
 
   // Inside Telegram the native blue MainButton handles the main action, so the
   // in-page gold button is only for the standalone (outside-Telegram) demo view.
-  // The in-page "← Назад" link stays visible everywhere, including in Telegram:
-  // native BackButton support depends on the client's Bot API version, so this
-  // is the one way back that always works.
   if (inTelegram) {
     document.getElementById("btn-confirm").style.display = "none";
     document.getElementById("btn-next-step1").style.display = "none";
   }
-  document.getElementById("btn-back-2").addEventListener("click", function () { goToStep(1); });
-  document.getElementById("btn-back-3").addEventListener("click", function () { goToStep(2); });
 
   // ---------- STEP 1: SERVICES (multi-select) ----------
   function renderServices() {
